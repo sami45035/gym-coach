@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { exportBackup, importBackup, localDate } from '../lib/db';
 import { REST_CHOICES, getRestSeconds, setRestSeconds } from '../lib/settings';
 import { formatClock } from '../lib/format';
+import { isNative, saveFile } from '../lib/platform';
 
 export function SettingsScreen() {
   const [rest, setRest] = useState(getRestSeconds());
@@ -16,16 +17,8 @@ export function SettingsScreen() {
 
   async function download() {
     const data = await exportBackup();
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `gym-coach-backup-${localDate()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    // Revoking at once can cancel the download on some phones.
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    const saved = await saveFile(`gym-coach-backup-${localDate()}.json`, JSON.stringify(data, null, 2));
+    if (!saved) { setStatus('Backup not saved.'); return; }
     setStatus(`Backup saved: ${data.workouts.length} workouts.`);
   }
 
@@ -71,12 +64,13 @@ export function SettingsScreen() {
           onChange={(e) => { const f = e.target.files?.[0]; if (f) void restore(f); e.target.value = ''; }}
         />
         {status && <p className="small" role="status">{status}</p>}
-        {persisted === false && (
+        {!isNative && persisted === false && (
           <p className="small warn-text">The browser hasn't promised to keep this data yet. Installing the app to your home screen usually fixes that; until then, keep backups.</p>
         )}
-        {persisted === true && <p className="small muted">✓ Storage is kept: the browser won't clear your data to save space.</p>}
+        {isNative && <p className="small muted">✓ Your data is stored inside the app. Uninstalling the app or clearing its data deletes it, so keep backups.</p>}
+        {!isNative && persisted === true && <p className="small muted">✓ Storage is kept: the browser won't clear your data to save space.</p>}
         <p className="small muted">Version: {typeof __BUILD_TIME__ === 'undefined' ? 'dev' : __BUILD_TIME__}</p>
-        <p className="small muted">{offline ? '✓ Works offline: the app is saved on this phone.' : 'Offline use starts once the installed app has loaded once.'}</p>
+        <p className="small muted">{isNative || offline ? '✓ Works offline: the app is saved on this phone.' : 'Offline use starts once the installed app has loaded once.'}</p>
       </section>
     </div>
   );

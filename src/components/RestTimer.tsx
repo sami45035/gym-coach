@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { getRestSeconds } from '../lib/settings';
+import { buzz } from '../lib/platform';
 import { formatClock } from '../lib/format';
 
 interface RestTimerApi {
@@ -32,7 +33,7 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
   const done = endsAt !== null && remaining <= 0;
 
   useEffect(() => {
-    if (done) navigator.vibrate?.([300, 150, 300]);
+    if (done) void buzz();
   }, [done]);
 
   return (

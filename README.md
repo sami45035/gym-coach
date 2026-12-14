@@ -20,3 +20,11 @@ npm run build
 ```
 
 Pushing to `main` builds, tests and deploys to GitHub Pages.
+
+## Android app (APK)
+
+The same app is packaged for Android with [Capacitor](https://capacitorjs.com) (`android/`).
+Pushing a tag such as `v1.0.0` runs `.github/workflows/android.yml`: tests, a signed release
+APK, a smoke test on an Android emulator, then a GitHub release with `gym-coach.apk`.
+
+Latest APK: https://github.com/sami45035/gym-coach/releases/latest/download/gym-coach.apk

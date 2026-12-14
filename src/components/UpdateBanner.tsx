@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { isNative } from '../lib/platform';
 
 /**
  * Registers the offline service worker (built app only) and offers "Reload" when a new
@@ -8,7 +9,8 @@ export function UpdateBanner() {
   const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
 
   useEffect(() => {
-    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+    // The APK carries its own files; updates come as a new APK.
+    if (isNative || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
     const sw = navigator.serviceWorker;
     // On the very first visit there is no controller yet; don't reload when the worker takes over.
     const hadController = !!sw.controller;
